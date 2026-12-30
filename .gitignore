@@ -1,0 +1,5 @@
+outputs/
+outputs_*/
+__pycache__/
+.venv/
+*.pyc
