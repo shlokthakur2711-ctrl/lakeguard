@@ -1,0 +1,139 @@
+# Experiment log
+
+What I tried, what happened, and what I decided. Newest entries at the bottom of each week.
+
+**Data:** Sentinel-2 L2A (`COPERNICUS/S2_SR_HARMONIZED`), Dynamic World V1, JRC Global Surface Water v1.4, via Google Earth Engine.
+**Code:** `week1_explore.py`
+**Results:** `results/week1/<lake>/` (copied from `outputs/<lake>/`)
+
+---
+
+## Week 1 · Explore the data
+
+### 2026-12-30 · Baseline thresholds on Bellandur (circle)
+
+**Setup:** circle 2.2 km around Bellandur, dry season (Jan–Apr) 2019–2026.
+Baseline rules: MNDWI > 0 = water, NDVI > 0.3 = vegetation, NDBI > 0 and NDVI < 0.2 = built/bare.
+Results: [area_by_year.csv](results/week1/bellandur/area_by_year.csv), [chart](results/week1/bellandur/area_trend.png)
+
+**Findings**
+- Water (Dynamic World) fell from 1.4 km² (2019) to 0.1 km² (2021): lake drained for desilting, not encroachment.
+- Study circle (~15 km²) includes the airport and city, so vegetation/built numbers are mostly not the lake.
+- Disagreement map: baseline misses water at lake edges; drained lakebed shows as built/bare (false-alarm risk).
+- Purple areas (baseline vegetation, DW built) are urban trees: a definition difference, not a real error.
+- 2024 built/bare spike (~5 km²) is likely the active desilting stage. To check in Google Earth.
+
+### 2026-12-30 · Water threshold test (Bellandur)
+
+**Tried:** WATER_T = -0.1 instead of 0.0.
+**Result:** lake-edge misses not fixed; more false water on city rooftops and shadows.
+**Decision:** reverted to 0.0. A single threshold can't fix both problems → train a model in Week 3.
+
+### 2026-12-30 · Lake outline from water history
+
+**Change:** replaced the circle with an automatic outline: find the lake by name (OpenStreetMap search),
+take JRC pixels that were water ≥ 25% of the time (1984–2021), join basins separated by gaps < ~300 m
+(CLOSE_GAPS_M = 150), keep the shape at the lake's location, fill islands.
+**First try:** Dal outline covered only one basin (~1 km). Basins are split by floating gardens and roads.
+**Fix:** merge all nearby water pieces and close narrow gaps → whole lake captured.
+
+### 2026-12-30 · Dal Lake (JRC outline, OCCURRENCE_MIN = 25, CLOSE_GAPS_M = 150)
+
+**Setup:** autumn (Sep 15–Nov 30) 2019–2026; winter avoided because of snow and ice.
+Results: [area_by_year.csv](results/week1/dal_lake_srinagar/area_by_year.csv), [chart](results/week1/dal_lake_srinagar/area_trend.png), [disagreement table](results/week1/dal_lake_srinagar/disagreement_table_2026.csv)
+
+**Findings**
+- Outline: ~16.6 km² (open-water basins; western floating gardens excluded).
+- 2026: baseline vs Dynamic World agree on 92% of the lake.
+- Main disagreement: 0.87 km² baseline water / DW vegetation, a large patch in the northern basin → likely weeds on the water. To check in Google Earth.
+- Very little built/bare inside (~0.2 km²) → houseboats, jetties, hamlets.
+- Water area trend 2019–2026: see the OSM-outline entry below.
+
+### 2026-12-30 · Bellandur with a lake outline (Jan–Apr)
+
+**JRC outline (OCCURRENCE_MIN = 25): 1.53 km²**, less than half the lake (~3.6 km²). Bellandur was
+weed-covered for years, so JRC rarely saw open water there. Rejected.
+
+**OSM outline: 3.15 km²** (study area with 300 m ring: 6.85 km²). Follows the real lake edge and
+includes the south-western wetlands. ✅ Using this for Bellandur.
+Results: [area_by_year.csv](results/week1/bellandur/area_by_year.csv), [chart](results/week1/bellandur/area_trend.png), [disagreement table](results/week1/bellandur/disagreement_table_2026.csv)
+
+**Findings (inside the OSM outline)**
+- 2019: vegetation 2.49 km², DW water 1.33 km² → lake largely weed-covered.
+- DW water 1.33 (2019) → 0.06 (2021) → 0.63 (2023) → 0.57 km² (2026): drained for desilting, partly refilled.
+- Bare peaks in 2024 (baseline built/bare 0.93, DW bare 0.56 km²) and again in 2026 (0.49 / 0.29) → desilting phases.
+- 2025: vegetation back to 2.50 km², bare ≈ 0 → regrowth on the drained bed.
+- DW built stays 0.016–0.068 km² every year → no sign of new buildings inside the lake.
+- 2026 agreement with DW: 71% (Dal: 92%). Main disagreements: 0.35 km² baseline "other" vs DW vegetation
+  (dry grass between thresholds) and 0.23 km² baseline built/bare vs DW vegetation (patchy dry ground).
+
+**Lesson:** water-history outlines fail for weed-covered lakes → use OSM when available, JRC as fallback,
+and let users draw or correct outlines in the app.
+
+### 2026-12-30 · Dal Lake with OSM outline (Sep 15–Nov 30)
+
+**OSM outline: 14.46 km²** (study area 23.84 km²), vs 16.6 km² with the JRC outline. Same basins, slightly
+tighter edges. ✅ Using OSM for both lakes, so the method is the same everywhere.
+Clear images every year: 18–30.
+
+**Water trend 2019–2026 (inside the OSM outline, km²)**
+
+| Year | Baseline water | Baseline vegetation | DW water | DW built |
+|---|---|---|---|---|
+| 2019 | 8.41 | 5.64 | 6.99 | 0.51 |
+| 2021 | 10.45 | 3.61 | 9.64 | 0.40 |
+| 2023 | 12.81 | 1.26 | 11.31 | 0.46 |
+| 2025 | 11.95 | 2.09 | 11.46 | 0.43 |
+| 2026 | 10.77 | 3.28 | 10.26 | 0.48 |
+
+**Findings**
+- Open water grew from ~7 km² (2019) to ~11.5 km² (2023–2025) as vegetation on the lake fell from 5.6 to 1.3 km².
+  Water and vegetation swap with each other, so this looks like weed growth and removal, not the lake getting bigger
+  or smaller. To check in Google Earth for 2019 vs 2023.
+- 2026: vegetation back up to 3.3 km² → weeds returning.
+- DW built stays 0.40–0.51 km² every year → houseboats, hamlets and jetties are stable; no sign of new building.
+- DW bare is 0 every year → no drained or dug lakebed, unlike Bellandur.
+- 2026 agreement with DW: 90%. Main disagreement still 0.90 km² baseline water / DW vegetation (weed patch, northern basin).
+
+### Google Earth checks (historical imagery)
+
+- **Bellandur, 29 Feb 2024:** central basin full of water with a weed fringe; no dug ground here →
+  the 2024 bare land is in other sections. To find with a `COMPARE_YEAR = 2024` map.
+- **Bellandur, 30 May 2026:** drained lakebed with dense machine/truck tracks, weed cover left in the
+  north-east, no buildings → confirms desilting, not encroachment. ✅
+- **Bellandur, new finding:** large construction site on the east shore, next to the lake. To measure the
+  distance from the shoreline and find when it started → test case for buffer-zone alerts (Week 4).
+- **Dal, near Nishat Garden, 29 Feb 2026:** straight-edged green plots on the water (floating gardens or managed
+  reed beds) next to open water; settlements and gardens on the western side. Vegetation on water here
+  is man-made plots, not weeds.
+- **Dal, northern basin:** Google Earth has high-resolution history only from 2022 (no 2019 image).
+  Compared _(2023 Feb)_ vs _(2026 Feb)_: **less** green on the water in 2026.
+  This does **not** match my data (vegetation 1.26 km² in 2023 → 3.28 km² in 2026). Likely reason:
+  the Google Earth images are from winter, when weeds die back, while my data uses Sep–Nov.
+  To recheck with images closer to autumn, if available.
+
+### Comparison so far
+
+| | Bellandur | Dal |
+|---|---|---|
+| Main confusion | Drained lakebed looks built/bare | Weeds on water: water vs vegetation |
+| Lake outline | OSM, 3.15 km² | OSM, 14.46 km² (JRC 16.6) |
+| Agreement with DW (2026) | 71% | 90% |
+| False-alarm risk | High | Lower |
+| What it needs | "Bare/drained" class + time rules | "Vegetation on water" class |
+
+### Decisions for Week 2
+
+- Use 5 classes: water · vegetation on water · land vegetation · built · bare/drained.
+- Vegetation inside the lake outline = "vegetation on water"; outside = "land vegetation". Weeds ≠ encroachment.
+- Only built or filled land inside the lake or buffer counts as possible encroachment.
+- Split training data by lake, not by tile, so the test lake is never seen in training.
+- Outlines: OSM first, JRC as fallback; record which one each lake uses.
+
+### Still to do (Week 1)
+
+- [x] Rerun Bellandur with a lake outline (JRC 1.53 km² rejected, OSM 3.15 km² used).
+- [x] Add Dal's 2019–2026 water trend (OSM outline, 14.46 km²).
+- [x] Google Earth checks for Bellandur (2024, 2026) and Dal (2023 vs 2026).
+- [ ] Fill in the Dal check dates; find the 2024 bare sections at Bellandur (`COMPARE_YEAR = 2024`).
+- [ ] Copy outputs into `results/week1/` and push to GitHub.

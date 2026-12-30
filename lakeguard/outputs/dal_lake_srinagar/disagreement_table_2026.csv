@@ -1,0 +1,5 @@
+,DW: water,DW: vegetation,DW: built/bare,DW: other
+baseline: water,12.088,0.903,0.047,0.0
+baseline: vegetation,0.176,3.598,0.195,0.0
+baseline: built/bare,0.098,0.0,0.142,0.0
+baseline: other,0.058,0.002,0.194,0.0
