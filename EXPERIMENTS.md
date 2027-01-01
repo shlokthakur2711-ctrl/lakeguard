@@ -154,3 +154,54 @@ Rerun all three lakes after the fix (2027-01-01): each table's rows now add up t
 - Split training data by lake, not by tile, so the test lake is never seen in training.
 - Outlines: OSM first, JRC as fallback; record which one each lake uses.
 
+### 2027-01-01 · More detailed OSM outlines
+
+OSM outlines were requested simplified to ~20 m (`polygon_threshold` 0.0002), which gave spiky edges on Powai.
+Now ~3 m (`OSM_DETAIL = 0.00003`). Powai's area barely changed (1.79 → 1.78 km²; spikes in and out cancelled),
+but edges now follow the shore. To do: rerun Bellandur, Dal and Hussain Sagar for consistency.
+
+### 2027-01-01 · Powai Lake, Mumbai (test lake)
+
+**Setup:** OSM outline ~1.78 km² (detailed); season Jan 1 – Apr 30, 2019–2026.
+Results: [area_by_year.csv](results/week1/powai/area_by_year.csv), [chart](results/week1/powai/area_trend.png), [disagreement table](results/week1/powai/disagreement_table_2026.csv)
+
+**Findings**
+- Water and vegetation swap year to year (vegetation 0.41–0.79 km², baseline water 0.98–1.38 km²,
+  DW water 1.24–1.52 km²) → floating weeds covering/uncovering water, no long-term trend.
+- DW built 0.02–0.03 km², DW bare 0 every year → no filling or building inside the lake.
+- 2026 agreement with DW: 88%. Main disagreement 0.18 km² baseline vegetation / DW water (weedy margins).
+- **Role:** test lake (never used in training). Weed swings make it a good false-alarm test.
+
+### 2027-01-01 · Vihar Lake, Mumbai (control lake)
+
+**Setup:** OSM outline 4.78 km² (islands excluded as land); season Jan 1 – Apr 30, 2019–2026; 22–28 images/year.
+Results: [area_by_year.csv](results/week1/vihar/area_by_year.csv), [chart](results/week1/vihar/area_trend.png), [disagreement table](results/week1/vihar/disagreement_table_2026.csv)
+
+**Findings**
+- DW water steady: 4.33–4.58 km² (2020–2026 ≈ 4.5 km²). DW built and bare ≈ 0 every year.
+- 2019: lower water (baseline 3.82, DW 4.33 km²) and baseline built/bare 0.24 km² while DW built = 0
+  → likely lower water level exposing the shore; baseline mislabels exposed shoreline as built/bare.
+- 2026 agreement with DW: 96%.
+- **Role:** second control lake (protected reservoir in a national park). Should produce no alerts.
+- Note: OSM leaves islands out of the outline, so a structure on an island would count as outside the lake.
+
+### 2027-01-02 · Masunda Lake (Talao Pali), Thane (small lake)
+
+**Setup:** searched as "Talao Pali, Thane"; OSM outline 0.07 km² (~740 pixels); season Jan 1 – Apr 30, 2019–2026.
+Results: [area_by_year.csv](results/week1/masunda/area_by_year.csv), [chart](results/week1/masunda/area_trend.png), [disagreement table](results/week1/masunda/disagreement_table_2026.csv)
+
+**Findings**
+- DW water steady: 0.069–0.073 km². DW built 0.001–0.004 km² (10–40 edge pixels), DW bare 0.
+- 2019: slightly less water (baseline 0.059 km²) and more built/bare (0.006 km²) → likely lower water level; ~60 pixels.
+- 2026 agreement with DW: 88%; all disagreement is at the edges (~0.009 km², <100 pixels).
+- ~100 of ~740 pixels sit on the shoreline, so mixed pixels strongly affect small lakes.
+- **Decision for Week 4:** alerts need a minimum area, so a few edge pixels can't trigger one.
+- **Role:** small-lake case in training.
+
+### 2027-01-02 · Dataset split for Week 2
+
+| Set | Lakes | Why |
+|---|---|---|
+| Train | Bellandur, Dal, Vihar, Masunda | Drained lakebed, weeds, clean reservoir, small lake |
+| Validation | Hussain Sagar | Tune the model during training |
+| Test | Powai | Never seen in training; weeds and urban edges |

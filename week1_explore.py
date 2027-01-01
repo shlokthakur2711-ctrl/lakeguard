@@ -25,9 +25,9 @@ import pandas as pd
 # ---------------- settings ----------------
 PROJECT_ID = "lakeguard-519217"
 
-LAKE_NAME = "Hussain Sagar Lake, Hyderabad"     # searched by name (OpenStreetMap)
+LAKE_NAME = "Masunda Lake, Thane"     # searched by name (OpenStreetMap)
 CENTER = None                        # optional override: [longitude, latitude]
-
+OSM_DETAIL = 0.00003                 # osm: outline simplification in degrees (~3 m); bigger = rougher shape
 OUTLINE = "osm"                      # "osm" (falls back to jrc) | "jrc" | "file" | "circle"
 OCCURRENCE_MIN = 25                  # jrc: % of time a pixel was water (1984-2021) to count as lake
 SEARCH_RADIUS_M = 6000               # jrc: how far from the centre to look for the lake
@@ -67,7 +67,7 @@ def init_ee():
 
 def geocode(name):
     params = urlencode({"q": name, "format": "jsonv2", "limit": 1,
-                        "polygon_geojson": 1, "polygon_threshold": 0.0002})
+                        "polygon_geojson": 1, "polygon_threshold": OSM_DETAIL})
     req = Request("https://nominatim.openstreetmap.org/search?" + params,
                   headers={"User-Agent": "LakeGuard/0.1 (personal noncommercial project)"})
     with urlopen(req, timeout=30) as r:
