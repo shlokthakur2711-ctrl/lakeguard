@@ -25,7 +25,7 @@ import pandas as pd
 # ---------------- settings ----------------
 PROJECT_ID = "lakeguard-519217"
 
-LAKE_NAME = "Masunda Lake, Thane"     # searched by name (OpenStreetMap)
+LAKE_NAME = "Hussain Sagar, Hyderabad"     # searched by name (OpenStreetMap)
 CENTER = None                        # optional override: [longitude, latitude]
 OSM_DETAIL = 0.00003                 # osm: outline simplification in degrees (~3 m); bigger = rougher shape
 OUTLINE = "osm"                      # "osm" (falls back to jrc) | "jrc" | "file" | "circle"
