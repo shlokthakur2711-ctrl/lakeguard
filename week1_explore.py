@@ -25,7 +25,7 @@ import pandas as pd
 # ---------------- settings ----------------
 PROJECT_ID = "lakeguard-519217"
 
-LAKE_NAME = "Dal Lake, Srinagar"     # searched by name (OpenStreetMap)
+LAKE_NAME = "Hussain Sagar Lake, Hyderabad"     # searched by name (OpenStreetMap)
 CENTER = None                        # optional override: [longitude, latitude]
 
 OUTLINE = "osm"                      # "osm" (falls back to jrc) | "jrc" | "file" | "circle"
@@ -38,7 +38,7 @@ RADIUS_M = 2200                      # circle: radius around the centre
 BUFFER_M = 300                       # ring around the lake included in the images
 
 YEARS = list(range(2019, 2027))
-SEASON = ("09-15", "11-30")          # Bellandur: ("01-01", "04-30") · Dal: ("09-15", "11-30")
+SEASON = ("01-01", "05-01")          # Bellandur: ("01-01", "04-30") · Dal: ("09-15", "11-30")
 MAX_CLOUD = 40
 
 WATER_T, VEG_T, BUILT_T = 0.0, 0.3, 0.0
@@ -240,15 +240,16 @@ def disagreement(composites, aoi, region, lake, center):
     base = ee.Image(3).where(built, 2).where(veg, 1).where(water, 0).clip(aoi)
     dwg = dw_label(year, aoi).remap([0, 1, 2, 3, 4, 5, 6, 7, 8], [0, 1, 1, 1, 1, 1, 2, 2, 3]).clip(aoi)
 
-    pair = base.multiply(10).add(dwg).rename("pair")
-    hist = pair.reduceRegion(ee.Reducer.frequencyHistogram(), region, scale=10,
-                             maxPixels=1e9).getInfo()["pair"]
+    pair = base.multiply(10).add(dwg).int().rename("pair")
+    groups = (ee.Image.pixelArea().divide(1e6).addBands(pair)
+              .reduceRegion(ee.Reducer.sum().group(groupField=1, groupName="pair"),
+                            region, scale=10, maxPixels=1e9).getInfo()["groups"])
     names = ["water", "vegetation", "built/bare", "other"]
     table = pd.DataFrame(0.0, index=[f"baseline: {n}" for n in names],
                          columns=[f"DW: {n}" for n in names])
-    for code, count in hist.items():
-        b, d = divmod(int(float(code)), 10)
-        table.iloc[b, d] += count * 100 / 1e6
+    for g in groups:                      # real pixel areas, so km² match area_by_year.csv
+        b, d = divmod(int(g["pair"]), 10)
+        table.iloc[b, d] += g["sum"]
     table = table.round(3)
     agree = sum(table.iloc[i, i] for i in range(4)) / table.values.sum()
     print(f"\n{year}: baseline and Dynamic World agree on {agree:.0%} of the area (km²):")
