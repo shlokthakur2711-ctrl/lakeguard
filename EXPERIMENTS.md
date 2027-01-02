@@ -234,3 +234,7 @@ First report counted the empty corners of the download box too (20–50%); fixed
 - Bare/drained is very rare (0.8% of training, almost all from Bellandur) → use class weights and report accuracy per class.
 - Test and validation are dominated by the city around the lakes (built 41–56%) → also report results inside the lake + buffer only.
 - Validation has very little vegetation on water (0.6%) → that class will be judged mainly on the test lake.
+- Label check (quick looks): Dal 2019 weed mats → veg on water ✅; Powai 2026 weedy margins ✅;
+  Bellandur 2024 dug centre → bare ✅, but dry grass on the drained bed → "veg on water" (DW sees grass).
+  Harmless for alerts (still lake, not land) → class 1 really means "vegetation inside the lake".
+  No hand corrections for now.
