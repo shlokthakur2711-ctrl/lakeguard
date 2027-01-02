@@ -1,5 +1,7 @@
 outputs/
 outputs_*/
+data/raw/
+data/tiles/
 __pycache__/
 .venv/
 *.pyc

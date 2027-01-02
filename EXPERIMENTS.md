@@ -205,3 +205,32 @@ Results: [area_by_year.csv](results/week1/masunda/area_by_year.csv), [chart](res
 | Train | Bellandur, Dal, Vihar, Masunda | Drained lakebed, weeds, clean reservoir, small lake |
 | Validation | Hussain Sagar | Tune the model during training |
 | Test | Powai | Never seen in training; weeds and urban edges |
+
+## Week 2 · Training dataset
+
+### 2027-01-02 · First dataset build (week2_dataset.py)
+
+**Setup:** 6 lakes × 5 years (2019, 2021, 2023, 2024, 2026); 500 m ring around each lake;
+14 input bands (10 Sentinel-2 bands, MNDWI, NDVI, NDBI, inside-lake mask); labels from Dynamic World
+(season mode), 5 classes; pixels ignored where DW gave the same label < 50% of the season.
+128 × 128 tiles, overlapping (stride 64) for training only.
+Results: [tiles.csv](results/week2/tiles.csv), [class_counts.csv](results/week2/class_counts.csv), quick looks in `results/week2/labels/`
+
+**Tiles:** train 571 · validation 31 · test 34.
+
+**Ignored share of the study area:** 0–5% (Masunda, Hussain Sagar, Vihar), 4–7% (Powai),
+6–13% (Bellandur, changing lakebed), 4–22% (Dal; 2021 highest, weeds and water swapping in the season).
+First report counted the empty corners of the download box too (20–50%); fixed.
+
+**Class balance (share of labelled pixels)**
+
+| Split | Water | Veg on water | Land veg | Built | Bare |
+|---|---|---|---|---|---|
+| Train | 41.2 | 12.5 | 23.4 | 22.1 | 0.8 |
+| Validation | 54.1 | 0.6 | 4.5 | 40.7 | 0.1 |
+| Test | 25.6 | 6.3 | 12.4 | 55.7 | 0.0 |
+
+**Findings and decisions for Week 3**
+- Bare/drained is very rare (0.8% of training, almost all from Bellandur) → use class weights and report accuracy per class.
+- Test and validation are dominated by the city around the lakes (built 41–56%) → also report results inside the lake + buffer only.
+- Validation has very little vegetation on water (0.6%) → that class will be judged mainly on the test lake.

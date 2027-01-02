@@ -2,3 +2,5 @@ earthengine-api
 folium
 pandas
 matplotlib
+numpy
+rasterio
